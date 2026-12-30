@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><script src="/oyna/duraklat.js"></script>
+<base href="/oyna/snowfall/">
+<meta charset="UTF-8">
+<title>Snowfall, oynanabilir sürüm</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Çığdan kaçılan tek parmaklı snowboard oyunu.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+html,body{margin:0;height:100%;background:#e3edfa;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;color:#142f4d;font:600 17px/1.4 system-ui,sans-serif}
+#wait img{width:96px;height:96px;border-radius:24px}
+</style>
+</head>
+<body>
+<div id="wait" role="status"><img src="icons/Icon-192.png" alt=""><span id="note">Snowfall yükleniyor</span></div>
+<script>
+{
+  const memory = () => {
+    const m = new Map();
+    return new Proxy({
+      get length() { return m.size; },
+      key: (i) => [...m.keys()][i] ?? null,
+      getItem: (k) => m.get(String(k)) ?? null,
+      setItem: (k, v) => { m.set(String(k), String(v)); },
+      removeItem: (k) => { m.delete(String(k)); },
+      clear: () => m.clear(),
+    }, { ownKeys: () => [...m.keys()], getOwnPropertyDescriptor: (_, k) => m.has(k) ? { value: m.get(k), enumerable: true, configurable: true } : undefined });
+  };
+  try { localStorage.setItem('cig.test', '1'); localStorage.removeItem('cig.test'); }
+  catch { Object.defineProperty(window, 'localStorage', { value: memory(), configurable: true }); }
+  window.showFailure = (e) => {
+    const note = document.getElementById('note');
+    window.yeyHaber?.('hata');
+    if (note) note.textContent = 'Oyun açılamadı. Sayfayı yenile. (' + (e?.message ?? e) + ')';
+  };
+  addEventListener('error', (e) => window.showFailure(e.error ?? e.message));
+  addEventListener('unhandledrejection', (e) => window.showFailure(e.reason));
+  addEventListener('contextmenu', (e) => e.preventDefault());
+}
+</script>
+<script src="site.js"></script>
+<script src="audio.js"></script>
+<script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
